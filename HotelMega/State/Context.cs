@@ -14,5 +14,6 @@ public abstract class Context {
         State.ExitState();
         State = newState;
         State.EnterState();
+        State.RunState();
     }
 }

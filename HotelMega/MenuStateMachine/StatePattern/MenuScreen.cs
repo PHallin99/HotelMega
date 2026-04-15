@@ -1,25 +1,25 @@
 ﻿using HotelMega.State;
 using Spectre.Console;
 
-namespace HotelMega.MenuStateMachine;
+namespace HotelMega.MenuStateMachine.StatePattern;
 
 public abstract class MenuScreen(string menuName, Context context) {
     protected string MenuName { get; } = menuName;
-    protected IState[] Transitions { get; set; } = null!;
+    protected IState[] StateTransitions { get; set; } = null!;
     protected Context Context { get; } = context;
-    private IState? Selection { get; set; }
+    protected IState? StateSelection { get; set; }
 
     public virtual void EnterState() {
         AnsiConsole.MarkupLineInterpolated($"[green]{MenuName} Entered![/]");
-        Selection = AnsiConsole.Prompt(new SelectionPrompt<IState>()
+        StateSelection = AnsiConsole.Prompt(new SelectionPrompt<IState>()
             .Title(MenuName)
             .UseConverter(menu => menu.GetName())
-            .AddChoices(Transitions));
+            .AddChoices(StateTransitions));
     }
 
     public virtual void RunState() {
         AnsiConsole.MarkupLineInterpolated($"[green]{MenuName} Ran![/]");
-        Context.SetState(Selection!);
+        Context.SetState(StateSelection!);
     }
 
     public virtual void ExitState() {

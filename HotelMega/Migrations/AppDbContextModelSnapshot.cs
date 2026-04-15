@@ -22,7 +22,7 @@ namespace HotelMega.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-            modelBuilder.Entity("HotelMega.Data.Booking", b =>
+            modelBuilder.Entity("HotelMega.Models.Booking", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -30,11 +30,23 @@ namespace HotelMega.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<DateTime>("CheckInDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("CheckOutDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<int>("CustomerId")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("EndDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsPaid")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("RoomId")
+                        .HasColumnType("int");
 
                     b.Property<DateTime>("StartDate")
                         .HasColumnType("datetime2");
@@ -43,16 +55,21 @@ namespace HotelMega.Migrations
 
                     b.HasIndex("CustomerId");
 
+                    b.HasIndex("RoomId");
+
                     b.ToTable("Bookings");
                 });
 
-            modelBuilder.Entity("HotelMega.Data.Customer", b =>
+            modelBuilder.Entity("HotelMega.Models.Customer", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("bit");
 
                     b.Property<string>("FirstName")
                         .IsRequired()
@@ -67,7 +84,7 @@ namespace HotelMega.Migrations
                     b.ToTable("Customers");
                 });
 
-            modelBuilder.Entity("HotelMega.Data.Room", b =>
+            modelBuilder.Entity("HotelMega.Models.Room", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -78,35 +95,44 @@ namespace HotelMega.Migrations
                     b.Property<int>("Beds")
                         .HasColumnType("int");
 
-                    b.Property<int>("BookingId")
+                    b.Property<bool>("Deleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsBooked")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsOutOfOrder")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("RoomType")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("BookingId");
-
                     b.ToTable("Rooms");
                 });
 
-            modelBuilder.Entity("HotelMega.Data.Booking", b =>
+            modelBuilder.Entity("HotelMega.Models.Booking", b =>
                 {
-                    b.HasOne("HotelMega.Data.Customer", "Customer")
+                    b.HasOne("HotelMega.Models.Customer", "Customer")
                         .WithMany()
                         .HasForeignKey("CustomerId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Customer");
-                });
-
-            modelBuilder.Entity("HotelMega.Data.Room", b =>
-                {
-                    b.HasOne("HotelMega.Data.Booking", "Booking")
-                        .WithMany()
-                        .HasForeignKey("BookingId")
+                    b.HasOne("HotelMega.Models.Room", "Room")
+                        .WithMany("Booking")
+                        .HasForeignKey("RoomId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.Navigation("Customer");
+
+                    b.Navigation("Room");
+                });
+
+            modelBuilder.Entity("HotelMega.Models.Room", b =>
+                {
                     b.Navigation("Booking");
                 });
 #pragma warning restore 612, 618

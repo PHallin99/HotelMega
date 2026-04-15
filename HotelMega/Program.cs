@@ -1,4 +1,4 @@
-﻿using HotelMega.MenuStateMachine;
+﻿using HotelMega.MenuStateMachine.StatePattern;
 
 namespace HotelMega;
 
@@ -38,6 +38,3 @@ public static class Program {
 //          •	Till varje bokning skall det kopplas en betalning dvs en faktura. 
 //          •	Applikationen skall kunna registrera en inkommen betalning på en faktura. 
 //          •	Om inte en betalning registrerats inom 10 dagar efter att bokningen är gjord annulleras bokningen dvs den upphör att gälla.
-
-//              ---     Backlog     ---
-//          •	PrimaryKey -> GUID

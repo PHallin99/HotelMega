@@ -4,7 +4,7 @@ using HotelMega.MenuStateMachine.States;
 using HotelMega.State;
 using Spectre.Console;
 
-namespace HotelMega.MenuStateMachine;
+namespace HotelMega.MenuStateMachine.StatePattern;
 
 public class MenuStateContext : Context {
     public static MenuStateContext CreateInstance() {
@@ -19,7 +19,7 @@ public class MenuStateContext : Context {
         Console.ReadKey(false);
         AnsiConsole.Clear();
 
-        HotelDatabase.MigrateAndSeedData(AppDbContextFactory.GetDbContext());
+        HotelDatabase.MigrateAndSeed(AppDbContextFactory.GetDbContext());
         AnsiConsole.MarkupLine("[green]Migration Successful![/]");
         State?.EnterState();
         State?.RunState();
