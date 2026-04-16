@@ -17,9 +17,12 @@ public class MenuStateContext : Context {
         AnsiConsole.MarkupLine("[green]App Started Successfully![/]");
         AnsiConsole.MarkupLine($"[yellow]{ProgramConstants.ConsoleMessages.PressAnyKey}[/]");
         Console.ReadKey(false);
+        
         AnsiConsole.Clear();
-
+        AnsiConsole.MarkupLine("[yellow]・・・・・[/] Connecting database & Migrating [yellow]・・・・・[/]");
         HotelDatabase.MigrateAndSeed(AppDbContextFactory.GetDbContext());
+        AnsiConsole.Clear();
+        
         AnsiConsole.MarkupLine("[green]Migration Successful![/]");
         State?.EnterState();
         State?.RunState();

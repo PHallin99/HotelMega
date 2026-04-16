@@ -5,27 +5,24 @@ namespace HotelMega.Services;
 
 public static class BookingService {
     public static ICollection<Booking> GetAllBookings(AppDbContext dbContext) {
-        return dbContext.Bookings.ToList();
+        return EntityService<Booking>.GetAll(dbContext);
     }
 
     public static void CreateBooking(AppDbContext dbContext, Room room, Customer customer, DateTime startDate, DateTime endDate) {
-        var booking = new Booking(startDate, endDate) {
+        EntityService<Booking>.Add(dbContext, new Booking(startDate, endDate) {
             Room = room,
             Customer = customer
-        };
-
-        dbContext.Bookings.Add(booking);
-        dbContext.SaveChanges();
+        });
     }
 
     public static void CheckIn(AppDbContext dbContext, int bookingId) {
-        var booking = dbContext.Bookings.First(b => b.Id == bookingId);
+        var booking = EntityService<Booking>.Get(dbContext, bookingId);
         booking.CheckInDate = DateTime.Now;
         dbContext.SaveChanges();
     }
 
     public static void CheckOut(AppDbContext dbContext, int bookingId) {
-        var booking = dbContext.Bookings.First(b => b.Id == bookingId);
+        var booking = EntityService<Booking>.Get(dbContext, bookingId);
         booking.CheckOutDate = DateTime.Now;
         dbContext.SaveChanges();
     }

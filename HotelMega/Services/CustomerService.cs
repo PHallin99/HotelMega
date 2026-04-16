@@ -5,8 +5,7 @@ namespace HotelMega.Services;
 
 public static class CustomerService {
     public static void AddCustomer(AppDbContext dbContext, Customer newCustomer) {
-        dbContext.Customers.Add(newCustomer);
-        dbContext.SaveChanges();
+        EntityService<Customer>.Add(dbContext, newCustomer);
     }
 
     public static Customer GetCustomer(AppDbContext dbContext, int customerId) {
@@ -18,11 +17,11 @@ public static class CustomerService {
     }
 
     public static ICollection<Customer> GetAllCustomers(AppDbContext dbContext) {
-        return dbContext.Customers.ToList();
+        return EntityService<Customer>.GetAll(dbContext);
     }
 
     public static void UpdateCustomer(AppDbContext dbContext, int customerId, Customer newCustomer) {
-        var selectedCustomer = dbContext.Customers.First(c => c.Id == customerId);
+        var selectedCustomer = EntityService<Customer>.Get(dbContext, customerId);
         selectedCustomer.FirstName = newCustomer.FirstName;
         selectedCustomer.SurName = newCustomer.SurName;
         selectedCustomer.Deleted = newCustomer.Deleted;
@@ -30,7 +29,7 @@ public static class CustomerService {
     }
 
     public static void DeleteCustomer(AppDbContext dbContext, int customerId) {
-        dbContext.Customers.First(c => c.Id == customerId).Deleted = true;
+        EntityService<Customer>.Get(dbContext, customerId).Deleted = true;
         dbContext.SaveChanges();
     }
 }
