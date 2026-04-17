@@ -14,4 +14,5 @@ public class AppDbContext : DbContext {
     public DbSet<Room> Rooms { get; set; }
     public DbSet<Booking> Bookings { get; set; }
     public DbSet<Customer> Customers { get; set; }
+    public DbSet<Invoice> Invoices { get; set; }
 }

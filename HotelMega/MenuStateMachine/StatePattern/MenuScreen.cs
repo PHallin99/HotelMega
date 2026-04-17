@@ -1,4 +1,5 @@
-﻿using HotelMega.State;
+﻿using HotelMega.Core;
+using HotelMega.State;
 using Spectre.Console;
 
 namespace HotelMega.MenuStateMachine.StatePattern;
@@ -14,6 +15,7 @@ public abstract class MenuScreen(string menuName, Context context) {
         StateSelection = AnsiConsole.Prompt(new SelectionPrompt<IState>()
             .Title(MenuName)
             .UseConverter(menu => menu.GetName())
+            .WrapAround()
             .AddChoices(StateTransitions));
     }
 
@@ -25,5 +27,16 @@ public abstract class MenuScreen(string menuName, Context context) {
     public virtual void ExitState() {
         AnsiConsole.Clear();
         AnsiConsole.MarkupLineInterpolated($"[green]{MenuName} Exited![/]");
+    }
+
+    protected static void PauseForInput() {
+        AnsiConsole.MarkupLine(ProgramConstants.ConsoleMessages.PressAnyKeyMarkup);
+        Console.ReadKey(false);
+        AnsiConsole.Clear();
+    }
+
+    protected static void WriteNotFoundMarkup(string entityName) {
+        AnsiConsole.Clear();
+        AnsiConsole.MarkupLineInterpolated($"[yellow]No {entityName}s found in database. Please [/][green]ADD[/] [yellow]one first![/]");
     }
 }

@@ -32,4 +32,9 @@ public static class CustomerService {
         EntityService<Customer>.Get(dbContext, customerId).Deleted = true;
         dbContext.SaveChanges();
     }
+
+    public static void DeleteCustomer(AppDbContext dbContext, Customer customer) {
+        customer.Deleted = true;
+        dbContext.SaveChanges();
+    }
 }

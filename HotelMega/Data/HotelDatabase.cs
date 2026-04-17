@@ -6,17 +6,24 @@ namespace HotelMega.Data;
 
 public static class HotelDatabase {
     public static void MigrateAndSeed(AppDbContext context) {
-        if (context.Rooms.Count() < 4 && context.Customers.Count() < 4) {
-            context.Rooms.AddRange(new Room(1), new Room(1), new Room(2), new Room(2));
-            context.Customers.AddRange(
-                new Customer("Petter", "Hallin"), 
-                new Customer("Ralle", "Karlsson"), 
-                new Customer("Kim", "Puotiniemi"),
-                new Customer("Richard", "Chalk"));
-            context.SaveChanges();
-            AnsiConsole.MarkupLine("[green]Seeded Data![/]");
+        context.Database.Migrate();
+        if (context.Rooms.Count() >= 4 || context.Customers.Count() >= 4) {
+            return;
         }
 
-        context.Database.Migrate();
+        context.Rooms.AddRange(
+                new Room(1) { RoomType = RoomType.Single },
+                new Room(1) { RoomType = RoomType.Single },
+                new Room(2) { RoomType = RoomType.Double },
+                new Room(2) { RoomType = RoomType.Double });
+
+        context.Customers.AddRange(
+                new Customer("Petter", "Hallin"),
+                new Customer("Ralle", "Karlsson"),
+                new Customer("Kim", "Puotiniemi"),
+                new Customer("Richard", "Chalk"));
+
+        context.SaveChanges();
+        AnsiConsole.MarkupLine("[green]Seeded Data![/]");
     }
 }

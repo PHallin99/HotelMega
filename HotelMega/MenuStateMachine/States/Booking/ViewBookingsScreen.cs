@@ -1,8 +1,7 @@
-using HotelMega.Core;
 using HotelMega.Data;
 using HotelMega.MenuStateMachine.StatePattern;
-using HotelMega.Services;
 using HotelMega.State;
+using HotelMega.UI;
 using Microsoft.EntityFrameworkCore;
 using Spectre.Console;
 
@@ -15,41 +14,20 @@ public class ViewBookingsScreen(Context context) : MenuScreen("View Bookings", c
     }
 
     public override void RunState() {
-        var dbContext = AppDbContextFactory.GetDbContext();
-        var bookings = BookingService.GetAllBookings(dbContext);
+        using var dbContext = AppDbContextFactory.GetDbContext();
+        var bookings = dbContext.Bookings
+                .Include(b => b.Customer)
+                .Include(booking => booking.Room)
+                .Where(b => !b.Deleted)
+                .OrderBy(b => b.StartDate).ToList();
 
         if (bookings.Count == 0) {
-            AnsiConsole.Clear();
-            AnsiConsole.MarkupLine("[yellow]No bookings found.[/]");
+            WriteNotFoundMarkup("booking");
         } else {
-            var table = new Table()
-                .AddColumn("Id")
-                .AddColumn("Room")
-                .AddColumn("Customer")
-                .AddColumn("Start")
-                .AddColumn("End")
-                .AddColumn("CheckIn")
-                .AddColumn("CheckOut");
-
-            foreach (var booking in dbContext.Bookings.Include(b => b.Customer).Include(booking => booking.Room).OrderBy(b => b.StartDate)) {
-                table.AddRow(
-                    booking.Id.ToString(),
-                    $"Room {booking.Room.Id}",
-                    $"{booking.Customer.FirstName} {booking.Customer.SurName}",
-                    booking.StartDate.ToString("yyyy-MM-dd"),
-                    booking.EndDate.ToString("yyyy-MM-dd"),
-                    booking.CheckInDate == default ? "[grey]---[/]" : booking.CheckInDate.ToString("yyyy-MM-dd"),
-                    booking.CheckOutDate == default ? "[grey]---[/]" : booking.CheckOutDate.ToString("yyyy-MM-dd")
-                );
-            }
-
-            AnsiConsole.Write(table);
+            UiHelpers.WriteBookingsTable(bookings);
         }
 
-        AnsiConsole.MarkupLine(ProgramConstants.ConsoleMessages.PressAnyKey);
-        Console.ReadKey(false);
-        AnsiConsole.Clear();
-
+        PauseForInput();
         StateSelection = StateTransitions[0];
         base.RunState();
     }

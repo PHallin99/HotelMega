@@ -4,6 +4,7 @@ namespace HotelMega;
 
 public static class Program {
     private static void Main(string[] args) {
+        Console.OutputEncoding = System.Text.Encoding.UTF8;
         MenuStateContext.CreateInstance().StartContext();
     }
 }
@@ -34,7 +35,8 @@ public static class Program {
 //              ---     VG Tasks     ---
 //          •	Applikationen måste kontrollera om det finns bokningar innan den tar bort en kund.
 //          •	Applikationen skall hantera bokningar och visa vilka rum som är lediga under en viss period. 
-//          •	Det skall gå att avboka ett rum eller ändra en bokning. Det skall gå att söka på ett datum eller datumintervall och antal personer och få fram alla lediga rum som motsvarar sökningen.
+//          •	Det skall gå att avboka ett rum eller ändra en bokning.
+//          •   Det skall gå att söka på ett datum eller datumintervall och antal personer och få fram alla lediga rum som motsvarar sökningen.
 //          •	Till varje bokning skall det kopplas en betalning dvs en faktura. 
 //          •	Applikationen skall kunna registrera en inkommen betalning på en faktura. 
 //          •	Om inte en betalning registrerats inom 10 dagar efter att bokningen är gjord annulleras bokningen dvs den upphör att gälla.

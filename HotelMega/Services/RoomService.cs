@@ -19,13 +19,17 @@ public static class RoomService {
     public static void UpdateRoom(AppDbContext dbContext, int roomId, Room newRoom) {
         var selectedRoom = EntityService<Room>.Get(dbContext, roomId);
         selectedRoom.Beds = newRoom.Beds;
-        selectedRoom.IsBooked = newRoom.IsBooked;
         selectedRoom.Booking = newRoom.Booking;
         dbContext.SaveChanges();
     }
 
     public static void DeleteRoom(AppDbContext dbContext, int roomId) {
-        EntityService<Room>.Get(dbContext, roomId).IsBooked = true;
+        EntityService<Room>.Get(dbContext, roomId).Deleted = true;
+        dbContext.SaveChanges();
+    }
+
+    public static void DeleteRoom(AppDbContext dbContext, Room room) {
+        room.Deleted = true;
         dbContext.SaveChanges();
     }
 }

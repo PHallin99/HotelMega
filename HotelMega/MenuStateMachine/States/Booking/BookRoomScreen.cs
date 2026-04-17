@@ -4,6 +4,7 @@ using HotelMega.MenuStateMachine.StatePattern;
 using HotelMega.Models;
 using HotelMega.Services;
 using HotelMega.State;
+using HotelMega.UI;
 using Spectre.Console;
 
 namespace HotelMega.MenuStateMachine.States.Booking;
@@ -15,35 +16,52 @@ public class BookRoomScreen(Context context) : MenuScreen("Book Room", context),
     }
 
     public override void RunState() {
-        var dbContext = AppDbContextFactory.GetDbContext();
+        using var dbContext = AppDbContextFactory.GetDbContext();
         var customers = dbContext.Customers.Where(c => !c.Deleted).ToList();
-        if (customers.Count == 0) {
-            AnsiConsole.MarkupLine("[red]No customers available. Please add a customer first![/]");
-            AnsiConsole.MarkupLine(ProgramConstants.ConsoleMessages.PressAnyKey);
-            Console.ReadKey(false);
+        if (customers.Count <= 0) {
+            WriteNotFoundMarkup("customer");
+            PauseForInput();
             StateSelection = StateTransitions[0];
             base.RunState();
             return;
         }
 
         var selectedCustomer = AnsiConsole.Prompt(new SelectionPrompt<Customer>()
-            .Title("Select Customer")
-            .AddChoices(customers)
-            .UseConverter(c => $"{c.FirstName} {c.SurName}"));
+                .Title("Select Customer")
+                .AddChoices(customers)
+                .UseConverter(c => $"{c.FirstName} {c.SurName}"));
+        
+        var currentDate = DateTime.Now;
+        var selectedDate = new DateTime(currentDate.Year, currentDate.Month, 1);
+        var startDate = new DateTime();
+        var endDate = new DateTime();
+        while (startDate == default) {
+            var selectedStartDate = SelectDateCalendar(selectedDate, true);
+            if (selectedStartDate.Day < DateTime.Now.Day) {
+                AnsiConsole.MarkupLine("[red]Can't choose a past date![/]");
+                PauseForInput();
+                continue;
+            }
 
-        var startDate = AnsiConsole.Prompt(new SelectionPrompt<DateTime>()
-            .Title("Select Check-in Date")
-            .AddChoices(Enumerable.Range(0, 14).Select(i => DateTime.Today.AddDays(i)).ToList())
-            .UseConverter(d => d.ToString("yyyy-MM-dd (ddd)")));
+            startDate = selectedStartDate;
+        }
 
-        var endDate = AnsiConsole.Prompt(new SelectionPrompt<DateTime>()
-            .Title("Select Check-out Date")
-            .AddChoices(Enumerable.Range(0, 30).Select(i => startDate.AddDays(i)).Where(d => d > startDate).ToList())
-            .UseConverter(d => d.ToString("yyyy-MM-dd (ddd)")));
+        while (endDate == default) {
+            var selectedEndDate = SelectDateCalendar(selectedDate, false);
+            if (selectedEndDate < startDate) {
+                AnsiConsole.MarkupLine("[red]Can't checkout before![/]");
+                PauseForInput();
+                continue;
+            }
 
-        var availableRooms = BookingService.GetAvailableRooms(dbContext, startDate, endDate);
+            endDate = selectedEndDate;
+        }
+        
+        AnsiConsole.Clear();
+        var totalGuests = AnsiConsole.Ask<int>("Total guests:");
+        var availableRooms = BookingService.GetAvailableRooms(dbContext, startDate, endDate, totalGuests);
         if (availableRooms.Count == 0) {
-            AnsiConsole.MarkupLine("[yellow]No rooms available for the selected dates.[/]");
+            AnsiConsole.MarkupLine("[red]No rooms available for the selected dates and conditions![/]");
             AnsiConsole.MarkupLine(ProgramConstants.ConsoleMessages.PressAnyKey);
             Console.ReadKey(false);
             StateSelection = StateTransitions[0];
@@ -52,16 +70,15 @@ public class BookRoomScreen(Context context) : MenuScreen("Book Room", context),
         }
 
         var selectedRoom = AnsiConsole.Prompt(new SelectionPrompt<Room>()
-            .Title("Select Room")
-            .AddChoices(availableRooms)
-            .UseConverter(r => $"Room {r.Id} - {r.RoomType} ({r.Beds} beds)"));
+                .Title("Select Room")
+                .AddChoices(availableRooms)
+                .UseConverter(r => $"Room {r.Id} - {r.RoomType} ({(r.RoomType == RoomType.Single
+                        ? "1 Bed plus 2 Possible Extra Beds"
+                        : "2 Beds plus 2 Possible Extra Beds")})"));
 
-        BookingService.CreateBooking(dbContext, selectedRoom, selectedCustomer, startDate, endDate);
-
+        BookingService.CreateBooking(dbContext, selectedRoom, selectedCustomer, startDate, endDate, totalGuests);
         AnsiConsole.MarkupLine($"[green]Booking created for {selectedCustomer.FirstName} {selectedCustomer.SurName} in Room {selectedRoom.Id}![/]");
-        AnsiConsole.MarkupLine(ProgramConstants.ConsoleMessages.PressAnyKey);
-        Console.ReadKey(false);
-        AnsiConsole.Clear();
+        PauseForInput();
 
         StateSelection = StateTransitions[0];
         base.RunState();
@@ -69,5 +86,32 @@ public class BookRoomScreen(Context context) : MenuScreen("Book Room", context),
 
     public string GetName() {
         return MenuName;
+    }
+
+    private DateTime SelectDateCalendar(DateTime selectedDate, bool selectingStartDate) {
+        while (true) {
+            Console.Clear();
+            UiHelpers.RenderCalendar(selectedDate, selectingStartDate);
+            switch (Console.ReadKey(true).Key) {
+                case ConsoleKey.RightArrow:
+                    selectedDate = selectedDate.AddDays(1);
+                    continue;
+                case ConsoleKey.LeftArrow:
+                    selectedDate = selectedDate.AddDays(-1);
+                    continue;
+                case ConsoleKey.UpArrow:
+                    selectedDate = selectedDate.AddDays(-7);
+                    continue;
+                case ConsoleKey.DownArrow:
+                    selectedDate = selectedDate.AddDays(7);
+                    continue;
+                case ConsoleKey.Enter:
+                    return selectedDate;
+                case ConsoleKey.Escape:
+                    StateSelection = StateTransitions[0];
+                    base.RunState();
+                    break;
+            }
+        }
     }
 }

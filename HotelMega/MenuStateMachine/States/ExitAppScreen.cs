@@ -7,6 +7,7 @@ namespace HotelMega.MenuStateMachine.States;
 public class ExitAppScreen(Context context) : MenuScreen("Exit App", context), IState {
     public override void EnterState() {
         AnsiConsole.MarkupLine("[green]Exiting app...[/]");
+        Environment.Exit(0);
     }
 
     public override void RunState() {

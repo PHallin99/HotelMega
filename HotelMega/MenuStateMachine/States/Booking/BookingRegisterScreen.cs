@@ -3,9 +3,21 @@ using HotelMega.State;
 
 namespace HotelMega.MenuStateMachine.States.Booking;
 
-public class BookingRegisterScreen(Context context) : MenuScreen("Booking Registering Screen", context),  IState {
+public class BookingRegisterScreen(Context context) : MenuScreen("Booking Registration", context), IState {
     public override void EnterState() {
-        StateTransitions = [new ViewBookingsScreen(Context), new BookRoomScreen(Context), new CheckInScreen(Context), new CheckOutScreen(Context), new StartMenuScreen(Context)];
+        StateTransitions = [
+            new ViewBookingsScreen(Context),
+            new BookRoomScreen(Context),
+            new CheckInScreen(Context),
+            new CheckOutScreen(Context),
+            new EditBookingScreen(Context),
+            new DeleteBookingScreen(Context),
+            new ReactivateBookingScreen(Context),
+            new ViewInvoices(Context),
+            new PayInvoiceScreen(Context),
+            new StartMenuScreen(Context),
+        ];
+
         base.EnterState();
     }
 

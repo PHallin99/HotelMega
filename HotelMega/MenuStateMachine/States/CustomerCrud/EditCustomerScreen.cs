@@ -1,6 +1,7 @@
 using System.Reflection;
 using HotelMega.Data;
 using HotelMega.MenuStateMachine.StatePattern;
+using HotelMega.Models;
 using HotelMega.State;
 using Spectre.Console;
 
@@ -13,17 +14,24 @@ public class EditCustomerScreen(Context context) : MenuScreen("Edit Customer Scr
     }
 
     public override void RunState() {
-        var appDbContext = AppDbContextFactory.GetDbContext();
-        var customerIds = appDbContext.Customers.Select(c => c.Id);
-        var selectedCustomerId = AnsiConsole.Prompt(new SelectionPrompt<int>()
-            .Title("Select Customer")
-            .AddChoices(customerIds));
+        using var appDbContext = AppDbContextFactory.GetDbContext();
+        var customers = appDbContext.Customers.Where(c => !c.Deleted).ToList();
+        if (customers.Count <= 0) {
+            WriteNotFoundMarkup("customer");
+            PauseForInput();
+            StateSelection = StateTransitions[0];
+            base.RunState();
+        }
 
-        var selectedCustomer = appDbContext.Customers.First(c => c.Id == selectedCustomerId);
+        var selectedCustomer = AnsiConsole.Prompt(new SelectionPrompt<Customer>()
+                .Title("Select Customer")
+                .AddChoices(customers)
+                .UseConverter(c => $"{c.Id} - {c.FirstName} {c.SurName}"));
+
         var property = AnsiConsole.Prompt(new SelectionPrompt<PropertyInfo>()
-            .AddChoices(selectedCustomer.GetType().GetProperties().Where(p =>
-                !p.Name.Contains("Id", StringComparison.OrdinalIgnoreCase) && !p.Name.Contains("Deleted", StringComparison.OrdinalIgnoreCase)))
-            .UseConverter(r => $"{r.Name}: {r.GetValue(selectedCustomer)}"));
+                .AddChoices(selectedCustomer.GetType().GetProperties().Where(p =>
+                        !p.Name.Contains("Id", StringComparison.OrdinalIgnoreCase) && !p.Name.Contains("Deleted", StringComparison.OrdinalIgnoreCase)))
+                .UseConverter(r => $"{r.Name}: {r.GetValue(selectedCustomer)}"));
 
         switch (property.Name) {
             case "FirstName":
@@ -36,6 +44,7 @@ public class EditCustomerScreen(Context context) : MenuScreen("Edit Customer Scr
                 break;
         }
 
+        PauseForInput();
         appDbContext.SaveChanges();
         StateSelection = StateTransitions[0];
         base.RunState();
