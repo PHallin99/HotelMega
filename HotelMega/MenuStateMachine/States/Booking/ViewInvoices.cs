@@ -10,6 +10,7 @@ namespace HotelMega.MenuStateMachine.States.Booking;
 
 public class ViewInvoices(Context context) : MenuScreen("View Invoices", context), IState {
     public override void EnterState() {
+        UiHelpers.DrawHeader();
         AnsiConsole.MarkupLineInterpolated($"[green]{MenuName} Entered![/]");
         StateTransitions = [new BookingRegisterScreen(Context)];
     }
@@ -19,6 +20,8 @@ public class ViewInvoices(Context context) : MenuScreen("View Invoices", context
         var invoices = EntityService<Invoice>.GetAll(dbContext);
         if (invoices.Count <= 0) {
             AnsiConsole.MarkupLine("[red]No invoices was found![/] [yellow]Please book a customer to generate one![/]");
+            StateSelection = StateTransitions[0];
+            base.RunState();
         }
         
         AnsiConsole.MarkupLine("[green]All Invoices[/]");

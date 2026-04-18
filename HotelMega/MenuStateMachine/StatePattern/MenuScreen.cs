@@ -1,5 +1,6 @@
 ﻿using HotelMega.Core;
 using HotelMega.State;
+using HotelMega.UI;
 using Spectre.Console;
 
 namespace HotelMega.MenuStateMachine.StatePattern;
@@ -37,6 +38,7 @@ public abstract class MenuScreen(string menuName, Context context) {
 
     protected static void WriteNotFoundMarkup(string entityName) {
         AnsiConsole.Clear();
+        UiHelpers.DrawHeader();
         AnsiConsole.MarkupLineInterpolated($"[yellow]No {entityName}s found in database. Please [/][green]ADD[/] [yellow]one first![/]");
     }
 }

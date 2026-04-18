@@ -10,6 +10,7 @@ namespace HotelMega.MenuStateMachine.States.RoomCrud;
 
 public class EditRoomScreen(Context context) : MenuScreen("Edit Room", context), IState {
     public override void EnterState() {
+        UiHelpers.DrawHeader();
         AnsiConsole.MarkupLineInterpolated($"[green]{MenuName} Entered![/]");
         StateTransitions = [new RoomRegisterScreen(Context)];
     }
@@ -24,7 +25,7 @@ public class EditRoomScreen(Context context) : MenuScreen("Edit Room", context),
 
         var property = AnsiConsole.Prompt(new SelectionPrompt<PropertyInfo>()
                 .AddChoices(selectedRoom.GetType().GetProperties().Where(p =>
-                        !p.Name.Contains("Id", StringComparison.OrdinalIgnoreCase) && 
+                        !p.Name.Contains("Id", StringComparison.OrdinalIgnoreCase) &&
                         !p.Name.Contains("IsBooked", StringComparison.OrdinalIgnoreCase) &&
                         !p.Name.Contains("Beds", StringComparison.CurrentCultureIgnoreCase) &&
                         !p.Name.Contains("Booking", StringComparison.CurrentCultureIgnoreCase)))
@@ -42,6 +43,9 @@ public class EditRoomScreen(Context context) : MenuScreen("Edit Room", context),
                 break;
             case "IsOutOfOrder":
                 selectedRoom.IsOutOfOrder = AnsiConsole.Confirm("Should room be out of order?", false);
+                break;
+            case "Deleted":
+                selectedRoom.Deleted = AnsiConsole.Confirm("Should room be deleted?", false);
                 break;
         }
 

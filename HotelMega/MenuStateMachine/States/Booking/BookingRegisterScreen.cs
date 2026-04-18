@@ -1,5 +1,6 @@
 using HotelMega.MenuStateMachine.StatePattern;
 using HotelMega.State;
+using HotelMega.UI;
 
 namespace HotelMega.MenuStateMachine.States.Booking;
 
@@ -18,6 +19,7 @@ public class BookingRegisterScreen(Context context) : MenuScreen("Booking Regist
             new StartMenuScreen(Context),
         ];
 
+        UiHelpers.DrawHeader();
         base.EnterState();
     }
 

@@ -9,6 +9,7 @@ namespace HotelMega.MenuStateMachine.States.Booking;
 
 public class ViewBookingsScreen(Context context) : MenuScreen("View Bookings", context), IState {
     public override void EnterState() {
+        UiHelpers.DrawHeader();
         AnsiConsole.MarkupLineInterpolated($"[green]{MenuName} Entered![/]");
         StateTransitions = [new BookingRegisterScreen(Context)];
     }

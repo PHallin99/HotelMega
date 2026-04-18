@@ -10,6 +10,7 @@ namespace HotelMega.MenuStateMachine.States.CustomerCrud;
 
 public class GetCustomerScreen(Context context) : MenuScreen("Get Customer", context), IState {
     public override void EnterState() {
+        UiHelpers.DrawHeader();
         AnsiConsole.MarkupLineInterpolated($"[green]{MenuName} Entered![/]");
         StateTransitions = [new CustomerRegisterScreen(Context)];
     }

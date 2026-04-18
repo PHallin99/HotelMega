@@ -11,6 +11,7 @@ namespace HotelMega.MenuStateMachine.States.RoomCrud;
 
 public class DeleteRoomScreen(Context context) : MenuScreen("Delete Room", context), IState {
     public override void EnterState() {
+        UiHelpers.DrawHeader();
         AnsiConsole.MarkupLineInterpolated($"[green]{MenuName} Entered![/]");
         StateTransitions = [new RoomRegisterScreen(Context)];
     }

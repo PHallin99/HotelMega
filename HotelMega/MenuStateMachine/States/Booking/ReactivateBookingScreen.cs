@@ -1,6 +1,7 @@
 ﻿using HotelMega.Data;
 using HotelMega.MenuStateMachine.StatePattern;
 using HotelMega.State;
+using HotelMega.UI;
 using Microsoft.EntityFrameworkCore;
 using Spectre.Console;
 
@@ -8,6 +9,7 @@ namespace HotelMega.MenuStateMachine.States.Booking;
 
 public class ReactivateBookingScreen(Context context) : MenuScreen("Reactivate Booking", context), IState {
     public override void EnterState() {
+        UiHelpers.DrawHeader();
         AnsiConsole.MarkupLineInterpolated($"[green]{MenuName} Entered![/]");
         StateTransitions = [new BookingRegisterScreen(Context)];
     }

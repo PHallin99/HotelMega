@@ -10,6 +10,7 @@ namespace HotelMega.MenuStateMachine.States.Booking;
 
 public class CheckInScreen(Context context) : MenuScreen("Check In Guest", context), IState {
     public override void EnterState() {
+        UiHelpers.DrawHeader();
         AnsiConsole.MarkupLineInterpolated($"[green]{MenuName} Entered![/]");
         StateTransitions = [new BookingRegisterScreen(Context)];
     }
@@ -23,6 +24,7 @@ public class CheckInScreen(Context context) : MenuScreen("Check In Guest", conte
 
         if (notCheckedInBookings.Count <= 0) {
             AnsiConsole.Clear();
+            UiHelpers.DrawHeader();
             AnsiConsole.MarkupLine("[yellow]No bookings available for check-in today! You maybe wanted to book a room today.[/]");
             PauseForInput();
             StateSelection = StateTransitions[0];

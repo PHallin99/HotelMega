@@ -4,6 +4,7 @@ using HotelMega.MenuStateMachine.StatePattern;
 using HotelMega.Models;
 using HotelMega.Services;
 using HotelMega.State;
+using HotelMega.UI;
 using Microsoft.EntityFrameworkCore;
 using Spectre.Console;
 
@@ -11,6 +12,7 @@ namespace HotelMega.MenuStateMachine.States.Booking;
 
 public class EditBookingScreen(Context context) : MenuScreen("Edit Booking", context), IState {
     public override void EnterState() {
+        UiHelpers.DrawHeader();
         AnsiConsole.MarkupLineInterpolated($"[green]{MenuName} Entered![/]");
         StateTransitions = [new BookingRegisterScreen(Context)];
     }
@@ -66,7 +68,10 @@ public class EditBookingScreen(Context context) : MenuScreen("Edit Booking", con
                 selectedBooking.Room = AnsiConsole.Prompt(new SelectionPrompt<Room>()
                         .Title("Select new available room")
                         .AddChoices(rooms)
-                        .WrapAround());
+                        .WrapAround()
+                        .UseConverter(r => $"Room {r.Id} - {r.RoomType} ({(r.RoomType == RoomType.Single
+                                ? "1 Bed plus 2 Possible Extra Beds"
+                                : "2 Beds plus 2 Possible Extra Beds")})"));
 
                 AnsiConsole.MarkupLine($"[green]Booking {selectedBooking.Id} now has Room : {selectedBooking.Room.Id}[/]");
                 break;

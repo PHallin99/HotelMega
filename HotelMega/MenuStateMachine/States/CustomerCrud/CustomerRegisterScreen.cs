@@ -1,5 +1,6 @@
 using HotelMega.MenuStateMachine.StatePattern;
 using HotelMega.State;
+using HotelMega.UI;
 
 namespace HotelMega.MenuStateMachine.States.CustomerCrud;
 
@@ -13,6 +14,7 @@ public class CustomerRegisterScreen(Context context) : MenuScreen("Customer Regi
             new StartMenuScreen(Context),
         ];
 
+        UiHelpers.DrawHeader();
         base.EnterState();
     }
 

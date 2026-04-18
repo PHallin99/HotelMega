@@ -3,12 +3,15 @@ using HotelMega.MenuStateMachine.StatePattern;
 using HotelMega.Models;
 using HotelMega.Services;
 using HotelMega.State;
+using HotelMega.UI;
 using Spectre.Console;
 
 namespace HotelMega.MenuStateMachine.States.RoomCrud;
 
 public class AddRoomScreen(Context context) : MenuScreen("Add Room", context), IState {
     public override void EnterState() {
+        UiHelpers.DrawHeader();
+        AnsiConsole.MarkupLineInterpolated($"[green]{MenuName} Entered![/]");
         StateTransitions = [new RoomRegisterScreen(Context)];
     }
 

@@ -11,6 +11,7 @@ namespace HotelMega.MenuStateMachine.States.Booking;
 
 public class BookRoomScreen(Context context) : MenuScreen("Book Room", context), IState {
     public override void EnterState() {
+        UiHelpers.DrawHeader();
         AnsiConsole.MarkupLineInterpolated($"[green]{MenuName} Entered![/]");
         StateTransitions = [new BookingRegisterScreen(Context)];
     }
@@ -25,7 +26,7 @@ public class BookRoomScreen(Context context) : MenuScreen("Book Room", context),
             base.RunState();
             return;
         }
-
+        
         var selectedCustomer = AnsiConsole.Prompt(new SelectionPrompt<Customer>()
                 .Title("Select Customer")
                 .AddChoices(customers)
@@ -58,6 +59,7 @@ public class BookRoomScreen(Context context) : MenuScreen("Book Room", context),
         }
         
         AnsiConsole.Clear();
+        UiHelpers.DrawHeader();
         var totalGuests = AnsiConsole.Ask<int>("Total guests:");
         var availableRooms = BookingService.GetAvailableRooms(dbContext, startDate, endDate, totalGuests);
         if (availableRooms.Count == 0) {
@@ -91,6 +93,7 @@ public class BookRoomScreen(Context context) : MenuScreen("Book Room", context),
     private DateTime SelectDateCalendar(DateTime selectedDate, bool selectingStartDate) {
         while (true) {
             Console.Clear();
+            UiHelpers.DrawHeader();
             UiHelpers.RenderCalendar(selectedDate, selectingStartDate);
             switch (Console.ReadKey(true).Key) {
                 case ConsoleKey.RightArrow:

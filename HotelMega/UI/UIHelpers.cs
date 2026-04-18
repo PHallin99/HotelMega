@@ -1,4 +1,5 @@
 ﻿using System.Globalization;
+using HotelMega.Core;
 using HotelMega.Models;
 using Spectre.Console;
 
@@ -177,5 +178,9 @@ public static class UiHelpers {
                 .AddColumn("Deleted");
 
         return table;
+    }
+
+    public static void DrawHeader() {
+        AnsiConsole.MarkupLine(ProgramConstants.HeaderAscii);
     }
 }
