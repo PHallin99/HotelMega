@@ -1,6 +1,6 @@
 # Turn-in Diagram, SQL Queries & Document
-ER Diagram is found in @ HotelMega/ERDiagram.drawio
+ER Diagram @ HotelMega/ERDiagram.drawio
 
-SQL queries is found in HotelMega/HOTEL-SQL-QUERIES.sql
+SQL queries @ HotelMega/HOTEL-SQL-QUERIES.sql
 
-3NF markdown file is found in HotelMega/3NF.md
+3NF markdown @ HotelMega/3NF.md
